@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Container, Pagination } from "react-bootstrap";
 import { PieChart, pieChartDefaultProps } from "react-minimal-pie-chart";
+import AddressTypeShare from "./AddressTypeShare";
 import { useWindowSize } from "react-use";
 import { useSearchParams } from "react-router-dom";
 import { getCoinSupply } from "../htn-api-client";
@@ -356,6 +357,9 @@ const AddressesPage = () => {
                   }}
                   lengthAngle={-360}
                 />
+              </div>
+              <div className="d-flex justify-content-center mt-4">
+                <AddressTypeShare />
               </div>
               <div className="d-flex justify-content-center mt-4">
                 <p style={{ fontSize: "8pt" }}>

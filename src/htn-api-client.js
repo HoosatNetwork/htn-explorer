@@ -112,3 +112,11 @@ export async function getTransactions(tx_list, inputs, outputs) {
     });
   return res;
 }
+
+// Addresses with a balance, and the sompi they hold, per address type
+// (schnorr, ecdsa, schnorr_hash, ecdsa_hash, mldsa44, p2sh, multisig, multisig_hash, other).
+export async function getAddressTypesSummary() {
+  const res = await fetch(`${API_BASE}addresses/types/summary`, {});
+  if (!res.ok) throw new Error(`addresses/types/summary: HTTP ${res.status}`);
+  return res.json();
+}
