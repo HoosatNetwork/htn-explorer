@@ -358,9 +358,7 @@ const AddressesPage = () => {
                   lengthAngle={-360}
                 />
               </div>
-              <div className="d-flex justify-content-center mt-4">
-                <AddressTypeShare />
-              </div>
+              <AddressTypeShare />
               <div className="d-flex justify-content-center mt-4">
                 <p style={{ fontSize: "8pt" }}>
                   The HTN pie chart above illustrates the distribution of addresses based on their balance thresholds.
