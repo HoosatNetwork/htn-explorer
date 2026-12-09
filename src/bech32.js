@@ -55,21 +55,67 @@ const encodeAddress = (prefix, payload, version) => {
   return prefix + ":" + [...address, ...checksum].map((c) => charset[c]).join("");
 };
 
-export const parsePayload = (payload) => {
-  if (payload === null) return ["", ""];
+// From block version 8 on, HTND puts 8 bytes of entropy after the blue score
+// and subsidy, so the miner's script starts 8 bytes later (HTND
+// coinbasemanager/payload.go, coinbaseEntropyActivationVersion).
+const COINBASE_ENTROPY_VERSION = 8;
 
-  let buffer = fromHex(payload);
-  let version = buffer[16];
-  const length = buffer[18];
-  let script = buffer.slice(19, 19 + length);
-  if (script[0] === 0xaa) {
-    version = 8;
-    script = script.slice(1, script.length);
+// The payout scripts HTND turns into an address and the address version of
+// each (txscript/standard.go ExtractScriptPubKeyAddress, util/address.go).
+// The address type follows from the script's shape alone: the script version
+// in the payload is 0 for every type. Any other script, multisig included,
+// has no address.
+const PAYOUT_SCRIPTS = [
+  // <32-byte key> OP_CHECKSIG
+  { version: 0x00, before: [0x20], size: 32, after: [0xac] },
+  // <33-byte key> OP_CHECKSIGECDSA
+  { version: 0x01, before: [0x21], size: 33, after: [0xab] },
+  // OP_DUP OP_BLAKE2B <32-byte hash> OP_EQUALVERIFY OP_CHECKSIG
+  { version: 0x02, before: [0x76, 0xaa, 0x20], size: 32, after: [0x88, 0xac] },
+  // ... OP_EQUALVERIFY OP_CHECKSIGECDSA
+  { version: 0x03, before: [0x76, 0xaa, 0x20], size: 32, after: [0x88, 0xab] },
+  // ... OP_EQUALVERIFY OP_CHECKSIGMLDSA44
+  { version: 0x04, before: [0x76, 0xaa, 0x20], size: 32, after: [0x88, 0xa6] },
+  // OP_BLAKE2B <32-byte hash> OP_EQUAL
+  { version: 0x08, before: [0xaa, 0x20], size: 32, after: [0x87] },
+];
+
+const payoutAddress = (script) => {
+  for (const { version, before, size, after } of PAYOUT_SCRIPTS) {
+    if (script.length !== before.length + size + after.length) continue;
+    const matches = (ops, at) => ops.every((op, i) => script[at + i] === op);
+    if (matches(before, 0) && matches(after, before.length + size)) {
+      return encodeAddress("hoosat", script.slice(before.length, before.length + size), version);
+    }
   }
-  if (script[0] < 0x76) {
-    const address_size = script[0];
-    let address = script.slice(1, address_size + 1);
-    return [encodeAddress("hoosat", address, version), String.fromCharCode(...buffer.slice(19 + length, buffer.length))];
-  }
-  return [payload, ""];
+  return "";
+};
+
+// Pools write their tag as UTF-8; bytes that are not valid UTF-8 come out as
+// U+FFFD instead of breaking the rest of the tag.
+const decodeTag = (bytes) => new TextDecoder("utf-8").decode(Uint8Array.from(bytes));
+
+// Returns [miner address, miner tag] of a coinbase payload. The address is ""
+// when the payload cannot be read or pays to a script without an address.
+// blockVersion is the version in the block's own header: it decides the
+// payload layout, which the payload itself does not record, so without it
+// nothing is read.
+export const parsePayload = (payload, blockVersion) => {
+  const headerVersion = typeof blockVersion === "string" && /^\d+$/.test(blockVersion) ? Number(blockVersion) : blockVersion;
+  if (!payload || !Number.isInteger(headerVersion)) return ["", ""];
+
+  const buffer = fromHex(payload);
+  // blue score (8 bytes) + subsidy (8) [+ entropy (8)]
+  const prefix = headerVersion >= COINBASE_ENTROPY_VERSION ? 24 : 16;
+  // then the script version (2 bytes, little endian) and the script length
+  if (buffer.length < prefix + 3) return ["", ""];
+  const scriptVersion = buffer[prefix] | (buffer[prefix + 1] << 8);
+  const scriptEnd = prefix + 3 + buffer[prefix + 2];
+  if (scriptEnd > buffer.length) return ["", ""];
+
+  const tag = decodeTag(buffer.slice(scriptEnd));
+  // HTND gives no address to a script above version 0
+  // (constants.MaxScriptPublicKeyVersion).
+  if (scriptVersion !== 0) return ["", tag];
+  return [payoutAddress(buffer.slice(prefix + 3, scriptEnd)), tag];
 };
