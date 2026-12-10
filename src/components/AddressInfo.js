@@ -329,14 +329,14 @@ const AddressInfo = () => {
       URL.revokeObjectURL(url);
     };
 
-    const apiUrl = `https://api.network.hoosat.fi/addresses/${addr}/full-transactions/paged`;
+    const apiUrl = `${process.env.REACT_APP_API}/addresses/${addr}/full-transactions/paged`;
     let page = 1;
     let transactions = [];
 
     try {
       while (true) {
         setButtonText(`Fetching Transactions: ${page * 50} tx`);
-        const response = await fetch(`${apiUrl}?page=${page}&items_per_page=50&resolve_previous_outpoints=light`);
+        const response = await fetch(`${apiUrl}?page=${page}&items_per_page=50&resolve_previous_outpoints=light&signature_scripts=false`);
         if (response.status === 200) {
           const data = await response.json();
           if (data.length <= 0) break;
