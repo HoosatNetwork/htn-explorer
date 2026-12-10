@@ -30,6 +30,7 @@ const BlockInfo = () => {
   const [txInfo, setTxInfo] = useState();
   const [minerName, setMinerName] = useState();
   const [minerAddress, setMinerAddress] = useState();
+  const [minerNote, setMinerNote] = useState();
   const [isBlueBlock, setIsBlueBlock] = useState(null);
   const [error, setError] = useState(false);
   const [showAdditionalDetails, setShowAdditionalDetails] = useState(false);
@@ -68,10 +69,12 @@ const BlockInfo = () => {
         .then((res) => setIsBlueBlock(res))
         .catch((err) => {});
 
-      let [address, miner] = ["No miner info", "No miner info"];
+      // address stays "" when the miner has none; only an address is linked.
+      let [address, miner, note] = ["", "", "No miner info"];
 
       if (blockInfo.transactions[0]?.payload) {
-        [address, miner] = parsePayload(blockInfo.transactions[0].payload);
+        [address, miner] = parsePayload(blockInfo.transactions[0].payload, blockInfo.header.version);
+        note = address ? "" : "No standard payout address";
       }
 
       // request TX input addresses
@@ -92,6 +95,7 @@ const BlockInfo = () => {
 
       setMinerName(miner);
       setMinerAddress(address);
+      setMinerNote(note);
     }
   }, [blockInfo]);
 
@@ -430,16 +434,24 @@ const BlockInfo = () => {
                                 </div>
                               </div>
                               <div className="col-12 col-md-9">
-                                <div className="text-slate-300 mb-2" style={{ fontSize: '0.9rem' }}>
-                                  {minerName}
-                                </div>
-                                <Link
-                                  to={`/addresses/${minerAddress}`}
-                                  className="text-hoosat-teal hover:text-teal-400 font-mono"
-                                  style={{ fontSize: '0.85rem', wordBreak: 'break-all', textDecoration: 'none' }}
-                                >
-                                  {minerAddress}
-                                </Link>
+                                {minerName && (
+                                  <div className="text-slate-300 mb-2" style={{ fontSize: '0.9rem', wordBreak: 'break-word' }}>
+                                    {minerName}
+                                  </div>
+                                )}
+                                {minerAddress ? (
+                                  <Link
+                                    to={`/addresses/${minerAddress}`}
+                                    className="text-hoosat-teal hover:text-teal-400 font-mono"
+                                    style={{ fontSize: '0.85rem', wordBreak: 'break-all', textDecoration: 'none' }}
+                                  >
+                                    {minerAddress}
+                                  </Link>
+                                ) : (
+                                  <div className="text-slate-400" style={{ fontSize: '0.85rem' }}>
+                                    {minerNote}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
