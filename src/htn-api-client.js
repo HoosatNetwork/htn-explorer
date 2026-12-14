@@ -81,9 +81,13 @@ export async function getHalving() {
   return res;
 }
 
+// The lists below are asked without the signature scripts of the inputs: no list shows
+// them, and they are several kilobytes each for ML-DSA inputs. Only the transaction page
+// needs them and it uses getTransaction(). A server that does not know the parameter
+// ignores it and sends them as before.
 export async function getTransactionsFromAddress(addr, limit = 20, offset = 0) {
   const res = await fetch(
-    `${API_BASE}addresses/${addr}/full-transactions?limit=${limit}&offset=${offset}`,
+    `${API_BASE}addresses/${addr}/full-transactions?limit=${limit}&offset=${offset}&signature_scripts=false`,
     {
       headers: {
         "content-type": "application/json",
@@ -99,7 +103,7 @@ export async function getTransactionsFromAddress(addr, limit = 20, offset = 0) {
 }
 
 export async function getTransactions(tx_list, inputs, outputs) {
-  const res = await fetch(`${API_BASE}transactions/search`, {
+  const res = await fetch(`${API_BASE}transactions/search?signature_scripts=false`, {
     headers: {
       "content-type": "application/json",
     },
