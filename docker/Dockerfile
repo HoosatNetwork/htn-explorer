@@ -11,8 +11,9 @@ ENV REACT_APP_HOMEPAGE="https://network.hoosat.fi"
 ENV REACT_APP_GITHUB="https://github.com/Hoosat-Oy/htn-explorer"
 ENV REACT_APP_COINGECKO="https://www.coingecko.com/en/coins/hoosat-network"
 
-# Copy package.json and package-lock.json to work directory
-COPY package.json package-lock.json ./
+# Copy package.json, and package-lock.json when there is one (it is not in the
+# repository, so a fresh clone has none)
+COPY package.json package-lock.json* ./
 
 # Install dependencies
 RUN npm install
