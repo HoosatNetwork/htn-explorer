@@ -16,7 +16,6 @@ const TransactionItem = ({
   getAmount,
   getAddrFromOutputs,
   getAmountFromOutputs,
-  calculationFailed,
   detailedView
 }) => {
   const [isExpanded, setIsExpanded] = useState(detailedView);
@@ -27,6 +26,7 @@ const TransactionItem = ({
     setIsExpanded(detailedView);
   }, [detailedView]);
 
+  // null when it cannot be told, see getAddressAmount
   const amount = getAmount(transaction.outputs, transaction.inputs);
   const isPositive = amount > 0;
   const valueUsd = (amount * price).toFixed(2);
@@ -119,13 +119,15 @@ const TransactionItem = ({
                 to={`/txs/${transaction.transaction_id}`}
                 style={{ textDecoration: 'none' }}
               >
-                {isPositive ? (
+                {amount === null ? (
+                  <span className="text-slate-400 font-semibold">Unknown</span>
+                ) : isPositive ? (
                   <span className="amount-positive font-semibold">
-                    +{numberWithCommas(floatToStr(amount))} HTN
+                    +{numberWithCommas(floatToStr(amount, 15))} HTN
                   </span>
                 ) : (
                   <span className="amount-negative font-semibold">
-                    {calculationFailed(numberWithCommas(floatToStr(amount)))} HTN
+                    {numberWithCommas(floatToStr(amount, 15))} HTN
                   </span>
                 )}
               </Link>
@@ -135,7 +137,7 @@ const TransactionItem = ({
             <div className="col-6 col-lg-3">
               <div className="text-slate-400 text-xs mb-1">VALUE</div>
               <span className="text-slate-300 font-semibold">
-                ${numberWithCommas(valueUsd)}
+                {amount === null ? "Unknown" : `$${numberWithCommas(valueUsd)}`}
               </span>
             </div>
           </div>
@@ -167,8 +169,10 @@ const TransactionItem = ({
                 <div className="detail-content">
                   {transaction.inputs?.length > 0 ? (
                     transaction.inputs.map((input, idx) => {
+                      // The address page gets the spent output with the input, the block page from txsInpCache.
+                      const resolved = input.previous_outpoint_amount != null;
                       const cached = txsInpCache && txsInpCache[input.previous_outpoint_hash];
-                      if (!cached) {
+                      if (!resolved && !cached) {
                         return (
                           <div key={`${input.previous_outpoint_hash}${input.previous_outpoint_index}`} className="address-row mb-2 text-slate-500 text-xs">
                             {input.previous_outpoint_hash} #{input.previous_outpoint_index}
@@ -176,14 +180,12 @@ const TransactionItem = ({
                         );
                       }
 
-                      const address = getAddrFromOutputs(
-                        cached.outputs,
-                        input.previous_outpoint_index
-                      );
-                      const amount = getAmountFromOutputs(
-                        cached.outputs,
-                        input.previous_outpoint_index
-                      );
+                      const address = resolved
+                        ? input.previous_outpoint_address
+                        : getAddrFromOutputs(cached.outputs, input.previous_outpoint_index);
+                      const amount = resolved
+                        ? input.previous_outpoint_amount / 100000000
+                        : getAmountFromOutputs(cached.outputs, input.previous_outpoint_index);
                       const isCurrentAddr = address === addr;
 
                       return (

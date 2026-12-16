@@ -514,9 +514,6 @@ const BlockInfo = () => {
                       return output ? output.amount / 100000000 : 0;
                     };
 
-                    // Since this is block view (no specific address context), amount is always positive (showing total)
-                    const calculationFailed = (val) => val;
-
                     return (
                       <TransactionItem
                         key={tx.verboseData.transactionId}
@@ -528,7 +525,6 @@ const BlockInfo = () => {
                         getAmount={(outputs) => getAmount(outputs)}
                         getAddrFromOutputs={getAddrFromOutputsHelper}
                         getAmountFromOutputs={getAmountFromOutputsHelper}
-                        calculationFailed={calculationFailed}
                         detailedView={false}
                       />
                     );
