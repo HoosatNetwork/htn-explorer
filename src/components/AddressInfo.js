@@ -26,6 +26,7 @@ import { HiX } from "react-icons/hi";
 import TransactionItem from "./TransactionItem";
 import UtxoItem from "./UtxoItem";
 import { motion, AnimatePresence } from "framer-motion";
+import { API_URL } from "../apiUrls";
 
 const AddressInfoPage = () => {
   const { addr } = useParams();
@@ -329,7 +330,7 @@ const AddressInfo = () => {
       URL.revokeObjectURL(url);
     };
 
-    const apiUrl = `${process.env.REACT_APP_API}/addresses/${addr}/full-transactions/paged`;
+    const apiUrl = `${API_URL}/addresses/${addr}/full-transactions/paged`;
     let page = 1;
     let transactions = [];
 

@@ -23,10 +23,13 @@ import AddressesPage from "./components/AddressesPage";
 import Header from "./components/Header";
 import { joinRoomsOnConnect } from "./socketRooms";
 import { mergeBlocks } from "./mergeBlocks";
+import { API_URL, SOCKET_URL } from "./apiUrls";
 
 const buildVersion = process.env.REACT_APP_VERCEL_GIT_COMMIT_SHA || "0.1.0";
 
-const socketAddress = process.env.REACT_APP_SOCKET;
+const githubUrl = process.env.REACT_APP_GITHUB || "https://github.com/HoosatNetwork/htn-explorer";
+
+const socketAddress = SOCKET_URL;
 const socket = io(socketAddress, {
   path: "/ws/socket.io",
 });
@@ -40,7 +43,7 @@ function App() {
   const [isConnected, setIsConnected] = useState();
 
   const updatePrice = () => {
-    fetch(`${process.env.REACT_APP_API}/info/market-data`, {
+    fetch(`${API_URL}/info/market-data`, {
       headers: { "Cache-Control": "no-cache" },
     })
       .then((response) => response.json())
@@ -131,7 +134,7 @@ function App() {
                       <OverlayTrigger placement="top" overlay={<Tooltip id="github">Source code</Tooltip>}>
                         <a
                           className="blockinfo-link"
-                          href={process.env.REACT_APP_GITHUB}
+                          href={githubUrl}
                           target="_blank"
                           rel="noreferrer"
                           style={{
@@ -161,7 +164,7 @@ function App() {
                       <OverlayTrigger placement="top" overlay={<Tooltip id="api">REST-API server</Tooltip>}>
                         <a
                           className="blockinfo-link"
-                          href={process.env.REACT_APP_API}
+                          href={API_URL}
                           target="_blank"
                           rel="noreferrer"
                           style={{
@@ -193,7 +196,7 @@ function App() {
                   <div className="d-flex justify-content-center gap-3 mb-2">
                     <a
                       className="blockinfo-link"
-                      href={process.env.REACT_APP_GITHUB}
+                      href={githubUrl}
                       target="_blank"
                       rel="noreferrer"
                       style={{ color: '#94a3b8' }}
@@ -209,7 +212,7 @@ function App() {
                     </Link>
                     <a
                       className="blockinfo-link"
-                      href={process.env.REACT_APP_API}
+                      href={API_URL}
                       target="_blank"
                       rel="noreferrer"
                       style={{ color: '#94a3b8' }}

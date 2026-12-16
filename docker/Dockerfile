@@ -4,12 +4,9 @@ FROM node:24-alpine
 # Set working directory
 WORKDIR /app
 
-ENV REACT_APP_API="https://api.network.hoosat.fi"
-ENV REACT_APP_SOCKET="wss://socket.network.hoosat.fi"
-ENV REACT_APP_ADDRESSES="https://shitlist.hoosat.fi/balances.csv"
-ENV REACT_APP_HOMEPAGE="https://network.hoosat.fi"
-ENV REACT_APP_GITHUB="https://github.com/Hoosat-Oy/htn-explorer"
-ENV REACT_APP_COINGECKO="https://www.coingecko.com/en/coins/hoosat-network"
+# REACT_APP_API and REACT_APP_SOCKET are optional: without them the explorer uses
+# https://api.<its own host> (see src/apiUrls.js). REACT_APP_GITHUB is optional too and
+# defaults to this repository. Set them with "docker run -e" to override.
 
 # Copy package.json, and package-lock.json when there is one (it is not in the
 # repository, so a fresh clone has none)
