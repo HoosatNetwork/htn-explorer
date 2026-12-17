@@ -6,6 +6,7 @@ import { minerShareAt } from "../devFee";
 import { getBlockdagInfo, getCoinSupply, getHalving } from "../htn-api-client";
 import { numberWithCommas } from "../helper";
 import { CardSkeleton } from "./SkeletonLoader";
+import { API_URL } from "../apiUrls";
 
 const formatDuration = (milliseconds) => {
   const duration = moment.duration(milliseconds);
@@ -74,7 +75,7 @@ const CBox = () => {
   }, [initBox]);
 
   async function getBlockReward(dag_info) {
-    await fetch(`${process.env.REACT_APP_API}/info/blockreward`)
+    await fetch(`${API_URL}/info/blockreward`)
       .then((response) => response.json())
       .then((d) => {
         // The miner's part: the dev fee is paid only up to the v12 hard fork.

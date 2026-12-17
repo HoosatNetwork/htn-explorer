@@ -6,6 +6,7 @@ import { getCoinSupply, getBlockdagInfo } from "../htn-api-client";
 import { minerShareAt } from "../devFee";
 import PriceContext from "./PriceContext";
 import { CardSkeleton } from "./SkeletonLoader";
+import { API_URL } from "../apiUrls";
 
 const MarketDataBox = () => {
   const [circCoinsMData, setCircCoinsMData] = useState("-");
@@ -33,7 +34,7 @@ const MarketDataBox = () => {
 
   async function getBlockReward() {
     try {
-      const response = await fetch(`${process.env.REACT_APP_API}/info/blockreward`);
+      const response = await fetch(`${API_URL}/info/blockreward`);
       const data = await response.json();
       return data.blockreward;
     } catch (err) {

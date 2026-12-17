@@ -1,4 +1,5 @@
-const API_BASE = process.env.REACT_APP_API + "/";
+import { API_URL } from "./apiUrls";
+const API_BASE = API_URL + "/";
 
 export async function getBlock(hash) {
   const res = await fetch(`${API_BASE}blocks/${hash}`, {})

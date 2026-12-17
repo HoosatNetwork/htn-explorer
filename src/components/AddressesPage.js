@@ -8,6 +8,7 @@ import { getCoinSupply } from "../htn-api-client";
 import { TableSkeleton } from "./SkeletonLoader";
 import AddressBalanceItem from "./AddressBalanceItem";
 import EmptyTablePlaceholder from "./EmptyTablePlaceholder";
+import { API_URL } from "../apiUrls";
 
 const shiftSize = 7;
 
@@ -143,7 +144,7 @@ const AddressesPage = () => {
     const fetchAddressBalancesForPage = async () => {
       try {
         const response = await fetch(
-          `${process.env.REACT_APP_API}/addresses/balances/csv/paged-with-yesterday?page=${currentPage}&items_per_page=${rowsPerPage}`
+          `${API_URL}/addresses/balances/csv/paged-with-yesterday?page=${currentPage}&items_per_page=${rowsPerPage}`
         );
         const data = await response.text();
         const rows = data.trim().split("\n").slice(1);
@@ -176,7 +177,7 @@ const AddressesPage = () => {
   useEffect(() => {
     const addTagAddressesFromFile = async (tag) => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_API}/addresses/tags/csv`);
+        const response = await fetch(`${API_URL}/addresses/tags/csv`);
         const addressesResponse = await response.text();
         const addressesRows = addressesResponse.trim().split("\n");
         const parsedAddresses = addressesRows.map((row, _) => {
@@ -192,7 +193,7 @@ const AddressesPage = () => {
     };
     const fetchSummary = async () => {
       try {
-        const response = await fetch(`${process.env.REACT_APP_API}/addresses/balances/summary`);
+        const response = await fetch(`${API_URL}/addresses/balances/summary`);
         const data = await response.json();
         setSummary(data);
         setTotalPages(Math.ceil(data.total_addresses / rowsPerPage));
