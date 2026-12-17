@@ -4,6 +4,7 @@ import { BiGhost } from "react-icons/bi";
 import { useParams } from "react-router";
 import { useSearchParams } from "react-router-dom";
 import Toggle from "react-toggle";
+import { getAddressAmount } from "../addressAmount";
 import usePrevious, { numberWithCommas } from "../helper";
 import {
   getAddressBalance,
@@ -11,7 +12,6 @@ import {
   getAddressUtxos,
   getBlock,
   getBlockdagInfo,
-  getTransactions,
   getTransactionsFromAddress,
 } from "../htn-api-client.js";
 import BlueScoreContext from "./BlueScoreContext";
@@ -54,7 +54,6 @@ const AddressInfo = () => {
   const [loadingUtxos, setLoadingUtxos] = useState(true);
 
   const [txs, setTxs] = useState([]);
-  const [txsInpCache, setTxsInpCache] = useState([]);
   const [loadingTxs, setLoadingTxs] = useState(true);
   const [txCount, setTxCount] = useState(null);
   const [pageError, setPageError] = useState(false);
@@ -85,62 +84,6 @@ const AddressInfo = () => {
     }
 
     e.preventDefault();
-  };
-
-  const getAddrFromOutputs = (outputs, index) => {
-    if (outputs[index] && outputs[index].index === index) {
-      return outputs[index].script_public_key_address;
-    } else {
-      if (outputs && outputs.length > 0) {
-        for (let i = 0; i < outputs.length; i++) {
-          if (outputs[i].index === index) {
-            return outputs[i].script_public_key_address;
-          }
-        }
-      }
-    }
-  };
-
-  const getAmountFromOutputs = (outputs, index) => {
-    if (outputs[index] && outputs[index].index === index) {
-      return outputs[index].amount / 100000000;
-    } else {
-      if (outputs && outputs.length > 0) {
-        for (let i = 0; i < outputs.length; i++) {
-          if (outputs[i].index === index) {
-            return outputs[i].amount / 100000000;
-          }
-        }
-      }
-    }
-  };
-
-  const calculationFailed = (balance) => {
-    if (balance === "0") {
-      return "Calculation failed";
-    }
-    return balance;
-  };
-
-  const getAmount = (outputs, inputs) => {
-    let balance = 0;
-    for (let i = 0; i < outputs.length; i++) {
-      if (outputs[i].script_public_key_address === addr) {
-        balance += outputs[i].amount / 100000000;
-      }
-    }
-    if (inputs && inputs.length > 0) {
-      for (let j = 0; j < inputs.length; j++) {
-        const cachedOutputs = txsInpCache[inputs[j].previous_outpoint_hash]?.outputs;
-        if (cachedOutputs !== undefined && cachedOutputs.length > 0) {
-          if (getAddrFromOutputs(cachedOutputs, inputs[j].previous_outpoint_index) === addr) {
-            let amount = getAmountFromOutputs(cachedOutputs, inputs[j].previous_outpoint_index);
-            balance -= amount;
-          }
-        }
-      }
-    }
-    return balance;
   };
 
   useEffect(() => {
@@ -198,10 +141,6 @@ const AddressInfo = () => {
     setView(newView);
   };
 
-  function removeDuplicates(arr) {
-    return Array.from(new Set(arr));
-  }
-
   const loadTransactionsToShow = useCallback((addr, limit, offset) => {
     setLoadingTxs(true);
     getTransactionsFromAddress(addr, limit, offset)
@@ -214,19 +153,6 @@ const AddressInfo = () => {
           return;
         }
         setLoadingTxs(false);
-
-        getTransactions(
-          removeDuplicates(
-            res
-              .map((item) => item.inputs)
-              .flatMap((x) => x)
-              .map((x) => x.previous_outpoint_hash)
-          ).slice(-1000)
-        ).then((txs) => {
-          var txInpObj = {};
-          txs.forEach((x) => (txInpObj[x.transaction_id] = x));
-          setTxsInpCache(txInpObj);
-        });
       })
       .catch((ex) => {
         setLoadingTxs(false);
@@ -633,11 +559,7 @@ const AddressInfo = () => {
                   addr={addr}
                   price={price}
                   blueScore={blueScore}
-                  txsInpCache={txsInpCache}
-                  getAmount={getAmount}
-                  getAddrFromOutputs={getAddrFromOutputs}
-                  getAmountFromOutputs={getAmountFromOutputs}
-                  calculationFailed={calculationFailed}
+                  getAmount={(outputs, inputs) => getAddressAmount(addr, outputs, inputs)}
                   detailedView={detailedView}
                 />
               ))}

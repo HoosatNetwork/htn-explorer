@@ -86,9 +86,10 @@ export async function getHalving() {
 // them, and they are several kilobytes each for ML-DSA inputs. Only the transaction page
 // needs them and it uses getTransaction(). A server that does not know the parameter
 // ignores it and sends them as before.
+// Each input comes with the address and the amount of the output it spends.
 export async function getTransactionsFromAddress(addr, limit = 20, offset = 0) {
   const res = await fetch(
-    `${API_BASE}addresses/${addr}/full-transactions?limit=${limit}&offset=${offset}&signature_scripts=false`,
+    `${API_BASE}addresses/${addr}/full-transactions?limit=${limit}&offset=${offset}&resolve_previous_outpoints=light&signature_scripts=false`,
     {
       headers: {
         "content-type": "application/json",
