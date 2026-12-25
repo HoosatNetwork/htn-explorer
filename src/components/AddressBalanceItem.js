@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import { Tooltip } from 'react-tooltip';
+import AddressTypeBadge from './AddressTypeBadge';
 import './AddressBalanceItem.scss';
 
 const AddressBalanceItem = ({ address, rank, balance, change, tag }) => {
@@ -70,6 +71,9 @@ const AddressBalanceItem = ({ address, rank, balance, change, tag }) => {
             content={address}
             style={{ fontSize: '0.75rem', maxWidth: '500px', wordBreak: 'break-all' }}
           />
+          <div className="mt-1 text-start">
+            <AddressTypeBadge address={address} />
+          </div>
         </div>
 
         {/* Label/Tag - always present but may be empty */}
@@ -131,6 +135,9 @@ const AddressBalanceItem = ({ address, rank, balance, change, tag }) => {
           >
             {address}
           </Link>
+          <div className="mt-1">
+            <AddressTypeBadge address={address} />
+          </div>
         </div>
       </div>
     </div>

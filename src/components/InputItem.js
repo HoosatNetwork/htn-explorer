@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { numberWithCommas } from '../helper';
 import LongHex from './LongHex';
+import AddressTypeBadge from './AddressTypeBadge';
 import './UtxoItem.scss';
 
 const InputItem = ({
@@ -35,6 +36,9 @@ const InputItem = ({
                 >
                   {address}
                 </Link>
+                <div className="mt-1">
+                  <AddressTypeBadge address={address} />
+                </div>
               </div>
             )}
 
