@@ -27,6 +27,7 @@ import TransactionItem from "./TransactionItem";
 import UtxoItem from "./UtxoItem";
 import { motion, AnimatePresence } from "framer-motion";
 import { API_URL } from "../apiUrls";
+import AddressTypeBadge from "./AddressTypeBadge";
 
 const AddressInfoPage = () => {
   const { addr } = useParams();
@@ -389,6 +390,9 @@ const AddressInfo = () => {
                       </Button>
                     </OverlayTrigger>
                   </div>
+                </div>
+                <div className="text-start" style={{ marginTop: '-0.5rem' }}>
+                  <AddressTypeBadge address={addr} />
                 </div>
               </div>
 
